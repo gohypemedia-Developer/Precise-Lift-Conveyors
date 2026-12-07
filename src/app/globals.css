@@ -112,4 +112,13 @@ html.lenis body {
   animation: marquee 26s linear infinite;
 }
 
+/* SiteLoader failsafe: hides the intro overlay if its JS never runs */
+@keyframes site-loader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
 

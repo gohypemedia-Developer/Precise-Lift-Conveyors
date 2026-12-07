@@ -99,7 +99,8 @@ function LogoBox({ logoUrl, altText, width }: { logoUrl: string; altText: string
 
       {/* Client Logo Image */}
       {/* mix-blend-multiply drops the logos' white backgrounds into the cream page */}
-      <div className="relative z-10 w-full h-full flex items-center justify-center filter grayscale opacity-75 mix-blend-multiply group-hover:opacity-100 group-hover:grayscale-0 transition-all duration-500 pointer-events-none">
+      {/* Mobile: always full colour (no hover on touch). md+: grayscale until hover */}
+      <div className="relative z-10 w-full h-full flex items-center justify-center filter grayscale-0 opacity-100 md:grayscale md:opacity-75 mix-blend-multiply md:group-hover:opacity-100 md:group-hover:grayscale-0 transition-all duration-500 pointer-events-none">
         <img
           src={logoUrl}
           alt={altText}

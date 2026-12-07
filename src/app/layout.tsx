@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import Navbar from "@/components/Navbar";
+import SiteLoader from "@/components/SiteLoader";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -27,6 +28,7 @@ export default function RootLayout({
           <Navbar />
           <main>{children}</main>
         </SmoothScroll>
+        <SiteLoader />
       </body>
     </html>
   );
