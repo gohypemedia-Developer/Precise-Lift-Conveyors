@@ -5,30 +5,34 @@ import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
+// `width` = % of the cell width, chosen so every logo has a similar visual weight:
+// wide logos get more width, square ones more height, thin line-art slightly more
+// area and solid boxed logos slightly less. Faint inks were also darkened in the
+// image files themselves so they read as clearly as the others.
 const partners = [
-  {
-    name: "8VC",
-    logo: "https://a.storyblok.com/f/337048/114x45/04e08dca33/8vc.svg",
-  },
-  {
-    name: "Ryder",
-    logo: "https://a.storyblok.com/f/337048/176x49/27affef2ea/ryder-green.svg",
-  },
-  {
-    name: "Lineage",
-    logo: "https://a.storyblok.com/f/337048/170x44/9386c9fae8/lineage.svg",
-  },
-  {
-    name: "Prologis",
-    logo: "https://a.storyblok.com/f/337048/249x47/15a7349d4e/prologis.svg",
-  },
-  {
-    name: "NFI",
-    logo: "https://a.storyblok.com/f/337048/161x62/44ea74f049/nfi.svg",
-  },
+  { name: "Larsen & Toubro", logo: "/brand/clients/larsen-toubro.webp", width: 61 },
+  { name: "Shapoorji Pallonji", logo: "/brand/clients/shapoorji-pallonji.webp", width: 45 },
+  { name: "Jaypee Group", logo: "/brand/clients/jaypee-group.webp", width: 51 },
+  { name: "ELDECO", logo: "/brand/clients/eldeco.webp", width: 73 },
+  { name: "B L Kashyap", logo: "/brand/clients/bl-kashyap.webp", width: 40 },
+  { name: "Blue Star", logo: "/brand/clients/blue-star.webp", width: 67 },
+  { name: "vivo", logo: "/brand/clients/vivo.webp", width: 49 },
+  { name: "IREO", logo: "/brand/clients/ireo.webp", width: 53 },
+  { name: "BPTP", logo: "/brand/clients/bptp.webp", width: 61 },
+  { name: "JMC Projects (India) Ltd.", logo: "/brand/clients/jmc-projects.webp", width: 62 },
+  { name: "CSCEC", logo: "/brand/clients/cscec.webp", width: 34 },
+  { name: "Nuberg EPC", logo: "/brand/clients/nuberg-epc.webp", width: 81 },
+  { name: "SMCC Construction India", logo: "/brand/clients/smcc-construction.webp", width: 64 },
+  { name: "Varindera Constructions", logo: "/brand/clients/varindera-constructions.webp", width: 84 },
+  { name: "H.S. Oberoi Buildtech", logo: "/brand/clients/hs-oberoi-buildtech.webp", width: 56 },
+  { name: "KLA", logo: "/brand/clients/kla.webp", width: 51 },
+  { name: "Arabian Construction Co.", logo: "/brand/clients/acc-arabian-construction.webp", width: 61 },
+  { name: "Cease Fire", logo: "/brand/clients/cease-fire.webp", width: 30 },
+  { name: "GSBA", logo: "/brand/clients/gsba.webp", width: 61 },
+  { name: "Client logo", logo: "/brand/clients/client-nic.webp", width: 31 },
 ];
 
-function LogoBox({ logoUrl, altText }: { logoUrl: string; altText: string }) {
+function LogoBox({ logoUrl, altText, width }: { logoUrl: string; altText: string; width: number }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
@@ -51,19 +55,19 @@ function LogoBox({ logoUrl, altText }: { logoUrl: string; altText: string }) {
       {/* Corner crosshairs (+ symbols at intersections) */}
       <div className="absolute inset-0 pointer-events-none z-30 overflow-visible">
         {/* Top-Left Crosshair */}
-        <div className="absolute top-0 left-0 w-3 h-3 -translate-x-1.5 -translate-y-1.5 flex items-center justify-center text-[#1C1B1F]/30 font-bold select-none group-hover:text-[#D9692A] group-hover:scale-150 group-hover:font-extrabold transition-all duration-300">
+        <div className="absolute top-0 left-0 w-3 h-3 -translate-x-1.5 -translate-y-1.5 flex items-center justify-center text-[#1C1B1F]/30 font-bold select-none group-hover:text-[#FFA41B] group-hover:scale-150 group-hover:font-extrabold transition-all duration-300">
           +
         </div>
         {/* Top-Right Crosshair */}
-        <div className="absolute top-0 right-0 w-3 h-3 translate-x-1.5 -translate-y-1.5 flex items-center justify-center text-[#1C1B1F]/30 font-bold select-none group-hover:text-[#D9692A] group-hover:scale-150 group-hover:font-extrabold transition-all duration-300">
+        <div className="absolute top-0 right-0 w-3 h-3 translate-x-1.5 -translate-y-1.5 flex items-center justify-center text-[#1C1B1F]/30 font-bold select-none group-hover:text-[#FFA41B] group-hover:scale-150 group-hover:font-extrabold transition-all duration-300">
           +
         </div>
         {/* Bottom-Left Crosshair */}
-        <div className="absolute bottom-0 left-0 w-3 h-3 -translate-x-1.5 translate-y-1.5 flex items-center justify-center text-[#1C1B1F]/30 font-bold select-none group-hover:text-[#D9692A] group-hover:scale-150 group-hover:font-extrabold transition-all duration-300">
+        <div className="absolute bottom-0 left-0 w-3 h-3 -translate-x-1.5 translate-y-1.5 flex items-center justify-center text-[#1C1B1F]/30 font-bold select-none group-hover:text-[#FFA41B] group-hover:scale-150 group-hover:font-extrabold transition-all duration-300">
           +
         </div>
         {/* Bottom-Right Crosshair */}
-        <div className="absolute bottom-0 right-0 w-3 h-3 translate-x-1.5 translate-y-1.5 flex items-center justify-center text-[#1C1B1F]/30 font-bold select-none group-hover:text-[#D9692A] group-hover:scale-150 group-hover:font-extrabold transition-all duration-300">
+        <div className="absolute bottom-0 right-0 w-3 h-3 translate-x-1.5 translate-y-1.5 flex items-center justify-center text-[#1C1B1F]/30 font-bold select-none group-hover:text-[#FFA41B] group-hover:scale-150 group-hover:font-extrabold transition-all duration-300">
           +
         </div>
       </div>
@@ -71,7 +75,7 @@ function LogoBox({ logoUrl, altText }: { logoUrl: string; altText: string }) {
       {/* Layered high-intensity radial cursor spotlight */}
       {/* Layer 1: Wide soft ambient glow */}
       <div
-        className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-0 bg-[radial-gradient(320px_circle_at_var(--x)_var(--y),rgba(217,105,42,0.12),transparent_80%)]"
+        className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-0 bg-[radial-gradient(320px_circle_at_var(--x)_var(--y),rgba(255, 164, 27,0.12),transparent_80%)]"
         style={{
           "--x": `${mousePos.x}px`,
           "--y": `${mousePos.y}px`,
@@ -80,7 +84,7 @@ function LogoBox({ logoUrl, altText }: { logoUrl: string; altText: string }) {
 
       {/* Layer 2: Tight intense core spotlight */}
       <div
-        className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-0 bg-[radial-gradient(120px_circle_at_var(--x)_var(--y),rgba(217,105,42,0.22),transparent_50%)]"
+        className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-0 bg-[radial-gradient(120px_circle_at_var(--x)_var(--y),rgba(255, 164, 27,0.22),transparent_50%)]"
         style={{
           "--x": `${mousePos.x}px`,
           "--y": `${mousePos.y}px`,
@@ -88,17 +92,19 @@ function LogoBox({ logoUrl, altText }: { logoUrl: string; altText: string }) {
       />
 
       {/* Warm translucent background brand color fill */}
-      <div className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 bg-[#D9692A]/[0.05] transition-opacity duration-300 z-0" />
+      <div className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 bg-[#FFA41B]/[0.05] transition-opacity duration-300 z-0" />
 
       {/* Glowing active brand border box overlay (2px solid with drop shadow glow) */}
-      <div className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 border-2 border-[#D9692A] shadow-[inset_0_0_12px_rgba(217,105,42,0.15)] transition-opacity duration-300 z-20" />
+      <div className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 border-2 border-[#FFA41B] shadow-[inset_0_0_12px_rgba(255, 164, 27,0.15)] transition-opacity duration-300 z-20" />
 
       {/* Client Logo Image */}
-      <div className="relative z-10 w-full h-full flex items-center justify-center p-2 sm:p-4 md:p-6 filter grayscale opacity-40 group-hover:opacity-100 group-hover:grayscale-0 transition-all duration-500 pointer-events-none">
+      {/* mix-blend-multiply drops the logos' white backgrounds into the cream page */}
+      <div className="relative z-10 w-full h-full flex items-center justify-center filter grayscale opacity-75 mix-blend-multiply group-hover:opacity-100 group-hover:grayscale-0 transition-all duration-500 pointer-events-none">
         <img
           src={logoUrl}
           alt={altText}
-          className="max-w-[75%] max-h-[50%] object-contain"
+          className="h-auto object-contain"
+          style={{ width: `${width}%` }}
           loading="lazy"
         />
       </div>
@@ -108,7 +114,7 @@ function LogoBox({ logoUrl, altText }: { logoUrl: string; altText: string }) {
 
 export default function LogoGrid() {
   return (
-    <section id="partners" className="w-full bg-[#FAF6F0] py-20 md:py-28 select-none border-t border-[#E5E1D3] overflow-hidden">
+    <section id="clients" className="w-full bg-[#FAF6F0] py-20 md:py-28 select-none border-t border-[#E5E1D3] overflow-hidden">
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 lg:px-14 flex flex-col items-center text-center">
         {/* Header Block */}
         <div className="mb-14 md:mb-18 flex flex-col items-center text-center gap-3">
@@ -116,7 +122,7 @@ export default function LogoGrid() {
             variant="outline"
             className="w-fit h-auto border-[#1C1B1F]/15 text-[#1C1B1F]/70 text-xs font-semibold tracking-widest uppercase px-4 py-1.5 rounded-full bg-transparent mb-1"
           >
-            Built by the Industry
+            Our Clients
           </Badge>
           <motion.h2
             className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#1C1B1F] leading-tight max-w-[850px]"
@@ -125,18 +131,18 @@ export default function LogoGrid() {
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            Built by logistics leaders who want a new industry standard in the yard
+            Trusted by India&apos;s leading builders, EPC contractors &amp; infrastructure developers
           </motion.h2>
         </div>
 
         {/* Continuous Grid Cage System */}
         <div className="w-full flex flex-col items-stretch">
           {/* Top spacer grid row (extends vertical grid lines upward) */}
-          <div className="w-full grid grid-cols-5 gap-0 border-l border-[#E5E1D3]">
+          <div className="w-full grid grid-cols-4 md:grid-cols-5 gap-0 border-l border-[#E5E1D3]">
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={`top-${i}`}
-                className="border-r border-[#E5E1D3] h-8 sm:h-12 md:h-16 relative"
+                className={cn("border-r border-[#E5E1D3] h-8 sm:h-12 md:h-16 relative", i === 4 && "hidden md:block")}
               >
                 {/* Intersection Crosshair */}
                 <div className="absolute bottom-0 right-0 w-3 h-3 translate-x-1.5 translate-y-1.5 flex items-center justify-center text-[#1C1B1F]/20 font-light select-none">
@@ -152,26 +158,27 @@ export default function LogoGrid() {
           </div>
 
           {/* Middle logos grid row (logo boxes with hover animations) */}
-          <div className="w-full grid grid-cols-5 gap-0 border-l border-t border-b border-[#E5E1D3]">
+          <div className="w-full grid grid-cols-4 md:grid-cols-5 gap-0 border-l border-t border-[#E5E1D3]">
             {partners.map((partner, index) => (
               <div
                 key={index}
-                className="w-full"
+                className="w-full border-b border-[#E5E1D3]"
               >
                 <LogoBox
                   logoUrl={partner.logo}
                   altText={partner.name}
+                  width={partner.width}
                 />
               </div>
             ))}
           </div>
 
           {/* Bottom spacer grid row (extends vertical grid lines downward) */}
-          <div className="w-full grid grid-cols-5 gap-0 border-l border-[#E5E1D3]">
+          <div className="w-full grid grid-cols-4 md:grid-cols-5 gap-0 border-l border-[#E5E1D3]">
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={`bottom-${i}`}
-                className="border-r border-[#E5E1D3] h-8 sm:h-12 md:h-16 relative"
+                className={cn("border-r border-[#E5E1D3] h-8 sm:h-12 md:h-16 relative", i === 4 && "hidden md:block")}
               >
                 {/* Intersection Crosshair */}
                 <div className="absolute top-0 right-0 w-3 h-3 translate-x-1.5 -translate-y-1.5 flex items-center justify-center text-[#1C1B1F]/20 font-light select-none">

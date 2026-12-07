@@ -15,68 +15,68 @@ interface FaqCategories {
 }
 
 const faqData: FaqCategories = {
-  "Core Technology": [
+  "Puddle Flanges": [
     {
-      question: "What does Terminal actually do?",
-      answer: "Terminal is an AI-native Yard Operating System™ (YOS™) that uses computer vision to automate yard execution from gate to dock. It replaces manual logs with a system that proactively decides and executes the next best move in real-time.",
+      question: "What is a puddle flange?",
+      answer: "A puddle flange is a circular metal plate welded around a pipe before it passes through a concrete wall, slab, tank, or foundation. It creates a barrier that prevents water seepage and leakage around the pipe penetration. Puddle flanges are widely used in plumbing, fire fighting, water treatment, and infrastructure projects.",
     },
     {
-      question: "How is this different from a traditional Yard Management System (YMS)?",
-      answer: "Traditional YMS are 'digital clipboards' that record what already happened; Terminal is an operating system that sees what is happening now and orchestrates what needs to happen next in the yard.",
+      question: "Why is a puddle flange used?",
+      answer: "Puddle flanges create a watertight seal where pipes pass through concrete structures. They prevent water ingress, seepage, and structural damage, making them essential for underground tanks, basements, STPs, WTPs, and fire fighting systems.",
     },
     {
-      question: "What is 'Agentic AI' in the context of the yard?",
-      answer: "It acts as a 24/7 autonomous supervisor that handles exceptions and reprioritizes tasks based on real-time conditions, ensuring the most critical moves happen first (e.g. how to prepare and reallocate resources for a late appointment)",
+      question: "How does a puddle flange prevent leakage?",
+      answer: "The flange becomes embedded within the concrete during casting. This creates a physical barrier that blocks water from passing along the outer surface of the pipe, preventing leakage and seepage.",
     },
     {
-      question: "How accurate is the data captured by your system?",
-      answer: "Our proprietary computer vision stack delivers 50% or more improvement in data accuracy vs. manual operations, virtually eliminating the human error and 'lost assets' common with manual entry.",
-    },
-    {
-      question: "Can we manage multiple sites from a single login?",
-      answer: "Yes; Terminal provides a 'Global Control Tower' view, allowing you to compare KPIs, dwell times, and performance across all facilities in your network in one place.",
+      question: "What is a Hot Dip Galvanized puddle flange?",
+      answer: "A Hot Dip Galvanized puddle flange is a mild steel puddle flange coated with zinc through a hot dip galvanizing process. This coating provides superior corrosion resistance and extends the service life of the product in harsh environments.",
     },
   ],
-  "Value": [
+  "Materials & Sizes": [
     {
-      question: "What is the typical return on investment (ROI)?",
-      answer: "Most manufacturing plants realize full cost recovery within 9 to 12 months, driven by a 15% reduction in machinery downtime, 20% faster throughput cycles, and a near-zero defect rate on precision assemblies.",
+      question: "What materials are puddle flanges made from?",
+      answer: "Puddle flanges are commonly manufactured from Mild Steel (MS), Hot Dip Galvanized Steel, Stainless Steel 304, and Stainless Steel 316. The material selection depends on the project's corrosion resistance requirements and operating environment.",
     },
     {
-      question: "How does it improve worker safety on the floor?",
-      answer: "By monitoring real-time feeds from safety cages, our edge vision immediately halts hydraulic presses and robotic arms if an operator breaches safety boundaries, preventing critical floor accidents.",
+      question: "What is the difference between SS 304 and SS 316 puddle flanges?",
+      answer: "Stainless Steel 304 offers excellent corrosion resistance for general applications, while Stainless Steel 316 provides enhanced resistance against chemicals, chlorides, and marine environments. SS 316 is preferred for highly corrosive conditions.",
     },
     {
-      question: "Does it help in reducing energy and utility overhead?",
-      answer: "Yes. The system schedules heavy-load operations (like furnace heating or forging presses) to run during off-peak energy hours and automatically shuts down idle equipment to reduce energy waste.",
-    },
-  ],
-  "Implementation": [
-    {
-      question: "How long does the onboarding and deployment process take?",
-      answer: "A typical facility deployment takes between 4 to 6 weeks. This includes edge hardware setup, camera mounts, model calibration, and integration with your existing ERP or scheduling database.",
+      question: "What are the standard sizes available?",
+      answer: "Puddle flanges are available in a wide range of standard pipe sizes, commonly from 15 mm to 600 mm and above. Custom sizes can also be manufactured according to project specifications and drawings.",
     },
     {
-      question: "Do we need to replace our existing CNC or robotic systems?",
-      answer: "No. Industrial Edge is designed to overlay on top of legacy PLC controllers and machinery. We support standard protocol integrations including Modbus, OPC UA, EtherNet/IP, and MTConnect.",
+      question: "Can puddle flanges be manufactured in custom sizes?",
+      answer: "Yes. We manufacture custom puddle flanges in MS, HDG/GI, SS 304 and SS 316 based on pipe diameter, wall thickness, flange standards, project requirements, and client drawings.",
     },
     {
-      question: "What edge hardware is required on-site?",
-      answer: "We deploy a pre-configured Edge Server node containing local AI accelerators (NVIDIA Tensor Core GPUs) that interfaces directly with your local network, ensuring sub-millisecond response latency.",
+      question: "How do I choose the right puddle flange?",
+      answer: "The correct puddle flange depends on the pipe size, wall thickness, operating environment, and corrosion resistance requirements. Our technical team can help you select the appropriate material and dimensions for your project.",
     },
   ],
-  "Site Operations": [
+  "Applications": [
     {
-      question: "Does the system require active internet access to run?",
-      answer: "No. The core computer vision and machine-coordination engines run entirely offline on local edge nodes. Internet connectivity is only needed for syncing global enterprise analytics and receiving OTA software updates.",
+      question: "Where are puddle flanges commonly used?",
+      answer: "Fire fighting systems, plumbing networks, water treatment plants (WTP), sewage treatment plants (STP), data centers, commercial buildings, industrial facilities, underground water tanks, and infrastructure projects.",
     },
     {
-      question: "How is hardware maintenance and sensor drift handled?",
-      answer: "Our software monitors telemetry deviations for sensor drift. It alerts engineers when a camera lens requires cleaning, a tool tip needs replacement, or a vibration sensor requires recalibration.",
+      question: "Are your puddle flanges suitable for fire fighting systems?",
+      answer: "Yes. Our puddle flanges are commonly used in fire fighting piping systems where watertight pipe penetrations through walls and tanks are required.",
     },
     {
-      question: "What support is provided for site reliability engineering (SRE)?",
-      answer: "We offer 24/7 dedicated engineering support, automated system heartbeats, and field technician dispatch protocols to maintain 99.99% uptime of our edge nodes.",
+      question: "What industries use puddle flanges?",
+      answer: "Construction, water treatment, infrastructure, commercial buildings, manufacturing facilities, data centers, and municipal utility projects.",
+    },
+  ],
+  "Ordering & Supply": [
+    {
+      question: "Do you supply puddle flanges across India?",
+      answer: "Yes. We supply Hot Dip Galvanized, Mild Steel, and Stainless Steel puddle flanges across India to contractors, consultants, builders, and EPC companies — with one-week standard dispatch and urgent delivery in 5 days.",
+    },
+    {
+      question: "Can I request a bulk order quotation?",
+      answer: "Yes. We provide competitive, factory-direct pricing for bulk quantities and project requirements. Send us your specifications, quantities, and delivery location, and we'll get back to you with a quote within 30 minutes.",
     },
   ],
 };
@@ -105,7 +105,7 @@ export default function FaqSection() {
               FAQs
             </h2>
             <p className="text-base text-[#1C1B1F]/60 font-normal leading-relaxed max-w-[360px]">
-              Here are the most common questions teams have before getting started with Terminal.
+              Answers to common questions about puddle flanges, materials, applications, sizes, and ordering.
             </p>
           </div>
         </div>
@@ -146,11 +146,11 @@ export default function FaqSection() {
                     onClick={() => toggleAccordion(index)}
                     className="w-full flex items-center justify-between gap-6 text-left group cursor-pointer"
                   >
-                    <span className="text-lg md:text-xl font-medium text-[#1C1B1F] group-hover:text-[#D9692A] transition-colors duration-200">
+                    <span className="text-lg md:text-xl font-medium text-[#1C1B1F] group-hover:text-[#FFA41B] transition-colors duration-200">
                       {item.question}
                     </span>
                     {/* Expand/Collapse svg indicator */}
-                    <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center text-[#1C1B1F]/30 group-hover:text-[#D9692A] transition-colors duration-200">
+                    <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center text-[#1C1B1F]/30 group-hover:text-[#FFA41B] transition-colors duration-200">
                       <motion.svg
                         xmlns="http://www.w3.org/2000/svg"
                         width="20"
@@ -211,7 +211,7 @@ export default function FaqSection() {
                     {/* Glowing blur shadow layer */}
                     <div
                       className={cn(
-                        "absolute inset-x-0 h-[3px] -top-[1.5px] bg-gradient-to-r from-transparent via-[#D9692A]/50 to-transparent blur-[2px] transition-all duration-500",
+                        "absolute inset-x-0 h-[3px] -top-[1.5px] bg-gradient-to-r from-transparent via-[#FFA41B]/50 to-transparent blur-[2px] transition-all duration-500",
                         isOpen ? "opacity-100 scale-y-100" : "opacity-0 scale-y-50 group-hover:opacity-60 group-hover:scale-y-100"
                       )}
                     />
@@ -220,8 +220,8 @@ export default function FaqSection() {
                       className={cn(
                         "absolute inset-x-0 h-[1px] bg-gradient-to-r from-transparent transition-all duration-500",
                         isOpen
-                          ? "via-[#D9692A] to-transparent"
-                          : "via-[#D9692A]/30 to-transparent group-hover:via-[#D9692A]/70"
+                          ? "via-[#FFA41B] to-transparent"
+                          : "via-[#FFA41B]/30 to-transparent group-hover:via-[#FFA41B]/70"
                       )}
                     />
                   </div>

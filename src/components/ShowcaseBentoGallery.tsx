@@ -3,72 +3,74 @@
 import React from "react";
 import InteractiveBentoGallery from "@/components/ui/interactive-bento-gallery";
 
+// Tall slots (col-span-1 row-span-3) use portrait product shots; wide slots
+// (col-span-2 row-span-2) use the landscape project banners so their text isn't cropped.
 const mediaItems = [
   {
     id: 1,
     type: "image",
-    title: "Precision 5-Axis Milling",
-    desc: "Titanium compressor housing machined to 5-micron tolerance boundaries.",
-    url: "/bento_machining.png",
+    title: "Hot Dip Galvanized Puddle Flanges",
+    desc: "HDG puddle flanges finished and ready for dispatch from our Greater Noida facility.",
+    url: "/brand/products/hdg-puddle-flange-group.webp",
     span: "col-span-1 row-span-3",
   },
   {
     id: 2,
-    type: "video",
-    title: "Robotic Assembly Cells",
-    desc: "Welding and mechanical joining cells configured for zero-defect output.",
-    url: "/Industrial_robotic_manufacturing…_1080p_202608051508.mp4",
+    type: "image",
+    title: "GPRA Colony, Sarojini Nagar",
+    desc: "1,126 HDG puddle flanges supplied to Varindera Construction Ltd. · Sarojini Nagar, New Delhi.",
+    url: "/brand/projects/gpra-colony-sarojini-nagar.webp",
     span: "col-span-2 row-span-2",
   },
   {
     id: 3,
     type: "image",
-    title: "Laser Metrology Inspection",
-    desc: "Non-destructive automated testing of mechanical gear profiles.",
-    url: "/bento_metrology.png",
+    title: "SS 316 Puddle Flange",
+    desc: "Molybdenum-bearing stainless steel for chloride-rich and harsh environments.",
+    url: "/brand/products/ss316-puddle-flange-portrait.webp",
     span: "col-span-1 row-span-3",
   },
   {
     id: 4,
     type: "image",
-    title: "High-Pressure Castings",
-    desc: "Heavy manifolds for offshore deep-sea pressure vessels.",
-    url: "/bento_valves.png",
+    title: "Amrapali Smart City Golf Home",
+    desc: "845 HDG puddle flanges supplied to Varindera Construction Ltd. · Sector 4, Greater Noida West.",
+    url: "/brand/projects/amrapali-golf-home.webp",
     span: "col-span-2 row-span-2",
   },
   {
     id: 5,
     type: "image",
-    title: "IoT Factory Telemetry",
-    desc: "Real-time vibration and thermal dashboards feeding diagnostics directly to cloud systems.",
-    url: "/bento_telemetry.png",
+    title: "SS 304 Puddle Flange",
+    desc: "Durable, corrosion-resistant sealing for water tanks, basements and underground pipelines.",
+    url: "/brand/products/ss304-puddle-flange.webp",
     span: "col-span-1 row-span-3",
   },
   {
     id: 6,
     type: "image",
-    title: "Heavy Forging Presses",
-    desc: "Hydraulic press cells forging heavy structural chassis elements.",
-    url: "/bento_forging.png",
+    title: "Gurgaon Railway Project",
+    desc: "183 HDG puddle flanges supplied to Varindera Construction Ltd. · Sector 105, Gurgaon.",
+    url: "/brand/projects/gurgaon-railway-project.webp",
     span: "col-span-2 row-span-2",
   },
   {
     id: 7,
-    type: "video",
-    title: "Automated Assembly Line",
-    desc: "High-speed multi-axis robotic arm welding cell in active production line.",
-    url: "/Industrial_robotic_manufacturing…_1080p_202608051508.mp4",
+    type: "image",
+    title: "PVC Rung Ladder System",
+    desc: "Modular PVC rungs for safe internal access inside large water tanks.",
+    url: "/brand/products/pvc-rung-ladder.webp",
     span: "col-span-1 row-span-3",
   },
 ];
 
 export default function ShowcaseBentoGallery() {
   return (
-    <section id="proof-of-work" className="w-full bg-[#FAF6F0] py-16 md:py-24 border-t border-[#E5E1D3]">
+    <section id="projects" className="w-full bg-[#FAF6F0] py-16 md:py-24 border-t border-[#E5E1D3]">
       <InteractiveBentoGallery
         mediaItems={mediaItems}
-        title="Our Production Output"
-        description="Drag, reorder, and explore our high-precision custom engineering & fabrication proof of work."
+        title="Projects Delivered"
+        description="A glimpse into our puddle flange supply for leading residential, commercial and infrastructure projects across India."
       />
     </section>
   );

@@ -4,28 +4,33 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-const TOTAL_FRAMES = 192;
+const TOTAL_FRAMES = 240;
+// Re-compressed copies of /public/hero frames (same 1280x720, ~19 MB instead of 43 MB).
 const FRAME_PATH = (index: number) =>
-  `/industrial-machine-scroll-frames-clean/frames/frame_${String(index).padStart(4, "0")}.webp`;
+  `/hero-frames/frame_${String(index).padStart(5, "0")}.webp`;
+
+// Share of each phrase's scroll window spent typing it out; the rest it stays fully readable.
+const REVEAL_SHARE = 0.6;
+const FADE_BUFFER = 0.04;
 
 const PHRASES = [
   {
     id: 1,
-    text: "Pioneering the future of heavy industrial manufacturing & precision engineering",
+    text: "Hot dip galvanized & stainless steel puddle flange manufacturer in India",
     startPct: 0.02,
-    endPct: 0.3,
+    endPct: 0.31,
   },
   {
     id: 2,
-    text: "High-torque automated systems, robotic machining & power solutions",
+    text: "HDG, SS304 & SS316 puddle flanges and vent pipes for water tanks, STPs, WTPs & fire tanks",
     startPct: 0.35,
-    endPct: 0.63,
+    endPct: 0.64,
   },
   {
     id: 3,
-    text: "Real-time telemetry, zero-tolerance precision & zero-downtime reliability",
+    text: "25+ years of precision fabrication. All-India shipping, urgent delivery in 5 days",
     startPct: 0.68,
-    endPct: 0.95,
+    endPct: 1, // last phrase never fades out — it stays until the hero scrolls away
   },
 ];
 
@@ -39,25 +44,41 @@ export default function HeroMachineScroll() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
 
-    const loadedImages: HTMLImageElement[] = [];
+    const loadedImages: HTMLImageElement[] = new Array(TOTAL_FRAMES);
+    const ready: boolean[] = new Array(TOTAL_FRAMES).fill(false);
+    let drawnIndex = -1;
+    let disposed = false;
+
+    // Closest frame to `index` that has finished loading (or -1 if none yet).
+    const nearestReady = (index: number) => {
+      if (ready[index]) return index;
+      for (let d = 1; d < TOTAL_FRAMES; d++) {
+        if (index - d >= 0 && ready[index - d]) return index - d;
+        if (index + d < TOTAL_FRAMES && ready[index + d]) return index + d;
+      }
+      return -1;
+    };
 
     // Full screen object-cover Canvas drawing function
-    const drawFrame = (index: number) => {
+    const drawFrame = (requested: number, force = false) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
-      const img = imagesRef.current[index];
-      if (!img || !img.complete) return;
-
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
 
-      if (canvas.width !== rect.width * dpr || canvas.height !== rect.height * dpr) {
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        force = true; // resizing wipes the canvas
       }
+
+      const index = nearestReady(requested);
+      if (index === -1 || (index === drawnIndex && !force)) return;
+      const img = imagesRef.current[index];
+      drawnIndex = index;
 
       ctx.save();
       ctx.scale(dpr, dpr);
@@ -86,16 +107,35 @@ export default function HeroMachineScroll() {
       ctx.restore();
     };
 
-    // Preload all 192 frames silently in the background
-    for (let i = 1; i <= TOTAL_FRAMES; i++) {
-      const img = new Image();
-      img.src = FRAME_PATH(i);
-      if (i === 1) {
-        img.onload = () => drawFrame(0);
-      }
-      loadedImages.push(img);
-    }
+    // Load frames coarse-to-fine (first frame, every 32nd, every 16th, … every frame) with
+    // limited concurrency so any scroll position quickly has a nearby frame to show.
     imagesRef.current = loadedImages;
+    const order: number[] = [];
+    const queued = new Set<number>();
+    for (let stride = 32; stride >= 1; stride = Math.floor(stride / 2)) {
+      for (let i = 0; i < TOTAL_FRAMES; i += stride) {
+        if (!queued.has(i)) {
+          queued.add(i);
+          order.push(i);
+        }
+      }
+    }
+    let cursor = 0;
+    const loadNext = () => {
+      if (disposed || cursor >= order.length) return;
+      const idx = order[cursor++];
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        ready[idx] = true;
+        drawFrame(currentFrameObj.current.frame); // upgrade to a closer frame if one arrived
+        loadNext();
+      };
+      img.onerror = () => loadNext();
+      img.src = FRAME_PATH(idx + 1);
+      loadedImages[idx] = img;
+    };
+    for (let k = 0; k < 6; k++) loadNext();
 
     const section = sectionRef.current;
     if (!section) return;
@@ -112,6 +152,10 @@ export default function HeroMachineScroll() {
           onUpdate: (self) => {
             const progress = self.progress;
 
+            // Fade the scroll cue out over the first ~7% of the hero
+            const cue = section.querySelector<HTMLElement>(".scroll-cue");
+            if (cue) cue.style.opacity = String(Math.max(0, 1 - progress * 15));
+
             // Update 3D Frame Index
             const frameIndex = Math.min(
               TOTAL_FRAMES - 1,
@@ -125,20 +169,18 @@ export default function HeroMachineScroll() {
               const phraseElem = section.querySelector(`.phrase-container-${pIdx}`);
               if (!phraseElem) return;
 
-              // Determine phrase opacity
+              // Determine phrase opacity (the last phrase holds at full opacity to the end)
+              const isLast = pIdx === PHRASES.length - 1;
               let phraseOpacity = 0;
-              const fadeBuffer = 0.04;
 
               if (progress >= phrase.startPct && progress <= phrase.endPct) {
-                if (progress < phrase.startPct + fadeBuffer) {
-                  phraseOpacity = (progress - phrase.startPct) / fadeBuffer;
-                } else if (progress > phrase.endPct - fadeBuffer) {
-                  phraseOpacity = (phrase.endPct - progress) / fadeBuffer;
+                if (progress < phrase.startPct + FADE_BUFFER) {
+                  phraseOpacity = (progress - phrase.startPct) / FADE_BUFFER;
+                } else if (!isLast && progress > phrase.endPct - FADE_BUFFER) {
+                  phraseOpacity = (phrase.endPct - progress) / FADE_BUFFER;
                 } else {
                   phraseOpacity = 1;
                 }
-              } else {
-                phraseOpacity = 0;
               }
 
               (phraseElem as HTMLElement).style.opacity = String(phraseOpacity);
@@ -148,13 +190,13 @@ export default function HeroMachineScroll() {
               // Update Character Fill inside phrase
               if (phraseOpacity > 0) {
                 const charSpans = phraseElem.querySelectorAll(".char-span");
+                // Typing completes after REVEAL_SHARE of the window, leaving time to read it
+                const revealSpan = (phrase.endPct - phrase.startPct) * REVEAL_SHARE;
                 const phraseProg = Math.max(
                   0,
-                  Math.min(
-                    1,
-                    (progress - phrase.startPct) / (phrase.endPct - phrase.startPct)
-                  )
+                  Math.min(1, (progress - phrase.startPct) / revealSpan)
                 );
+                // At 100% every character is filled (activeCharIdx past the end = no cursor)
                 const activeCharIdx = Math.floor(phraseProg * charSpans.length);
 
                 charSpans.forEach((span, cIdx) => {
@@ -164,9 +206,9 @@ export default function HeroMachineScroll() {
                     el.style.opacity = "1";
                     el.style.textShadow = "none";
                   } else if (cIdx === activeCharIdx) {
-                    el.style.color = "#D9692A"; // Primary Orange (#D9692A)
+                    el.style.color = "#FFA41B"; // Primary Orange (#FFA41B)
                     el.style.opacity = "1";
-                    el.style.textShadow = "0 0 24px rgba(217, 105, 42, 0.9)";
+                    el.style.textShadow = "0 0 24px rgba(255, 164, 27, 0.9)";
                   } else {
                     // Hide upcoming unread characters completely until scroll reaches them
                     el.style.color = "transparent";
@@ -224,6 +266,7 @@ export default function HeroMachineScroll() {
     window.addEventListener("resize", handleResize);
 
     return () => {
+      disposed = true; // stop queuing further frame downloads
       ctx.revert();
       window.removeEventListener("resize", handleResize);
     };
@@ -253,6 +296,18 @@ export default function HeroMachineScroll() {
           -webkit-background-clip: text;
           background-clip: text;
           animation: shineSweep 2.5s linear infinite;
+        }
+        @keyframes scrollCueLine {
+          0%   { transform: scaleY(0); transform-origin: top; }
+          45%  { transform: scaleY(1); transform-origin: top; }
+          55%  { transform: scaleY(1); transform-origin: bottom; }
+          100% { transform: scaleY(0); transform-origin: bottom; }
+        }
+        .scroll-cue-line {
+          animation: scrollCueLine 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .scroll-cue-line { animation: none; transform: scaleY(1); }
         }
       `}} />
 
@@ -287,7 +342,8 @@ export default function HeroMachineScroll() {
               key={phrase.id}
               className={`phrase-container-${pIdx} absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 pointer-events-none`}
             >
-              <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-medium sm:font-semibold tracking-tight leading-[1.15] text-center max-w-6xl mx-auto drop-shadow-md">
+              {/* Font scales with viewport width AND height so long phrases still fit on short screens */}
+              <h1 className="text-[clamp(1.5rem,min(4.2vw,6.5vh),4.5rem)] font-medium sm:font-semibold tracking-tight leading-[1.15] text-center max-w-6xl mx-auto drop-shadow-md">
                 {phrase.text.split("").map((char, cIdx) => (
                   <span
                     key={cIdx}
@@ -302,11 +358,15 @@ export default function HeroMachineScroll() {
           ))}
         </div>
 
-        {/* Bottom Bar: SCROLL TO EXPLORE Fallback Indicator for Mobile/Scroll */}
-        <div className="w-full flex items-center justify-end text-xs font-mono font-bold tracking-widest text-white/90 uppercase pointer-events-auto drop-shadow-sm lg:hidden">
-          <div className="flex items-center gap-2 text-white/90">
-            <span>SCROLL TO EXPLORE</span>
-          </div>
+        {/* Scroll cue for touch/tablet: label + line that draws in from the top and exits at the bottom.
+            Fades out as soon as the user starts scrolling (see onUpdate). Desktop uses the cursor follower. */}
+        <div className="scroll-cue w-full flex flex-col items-center gap-3 pointer-events-none lg:hidden" aria-hidden="true">
+          <span className="text-[10px] font-mono font-bold tracking-[0.3em] text-white/90 uppercase drop-shadow-md">
+            Scroll to explore
+          </span>
+          <span className="relative block h-14 w-0.5 overflow-hidden rounded-full bg-white/25">
+            <span className="scroll-cue-line absolute inset-0 rounded-full bg-[#FFA41B]" />
+          </span>
         </div>
       </div>
     </section>

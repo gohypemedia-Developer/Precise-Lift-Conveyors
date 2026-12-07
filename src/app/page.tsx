@@ -1,8 +1,10 @@
 import HeroMachineScroll from "@/components/HeroMachineScroll";
 import RibbonSection from "@/components/RibbonSection";
+import AboutSection from "@/components/AboutSection";
 import LogoGrid from "@/components/LogoGrid";
 import MasterBrand from "@/components/MasterBrand";
 import ServicesHoverModalSection from "@/components/ServicesHoverModalSection";
+import IndustriesSection from "@/components/IndustriesSection";
 import ShowcaseBentoGallery from "@/components/ShowcaseBentoGallery";
 import TestimonialBanner from "@/components/TestimonialBanner";
 import ContactSection from "@/components/ContactSection";
@@ -19,19 +21,25 @@ export default function Home() {
       {/* Infinite Ribbon Dual Marquee */}
       <RibbonSection />
 
-      {/* Built by the Industry Logo Grid */}
+      {/* About Us with company stats */}
+      <AboutSection />
+
+      {/* Client Logo Grid */}
       <LogoGrid />
 
-      {/* The Authority Engine Sticky Scroll Section */}
+      {/* Manufacturing Process Sticky Scroll Section */}
       <MasterBrand />
 
       {/* Services with Animated Hover Modal */}
       <ServicesHoverModalSection />
 
-      {/* Production Output Bento Grid Gallery */}
+      {/* Industries We Serve */}
+      <IndustriesSection />
+
+      {/* Projects Delivered Bento Grid Gallery */}
       <ShowcaseBentoGallery />
 
-      {/* Testimonial Banner Section */}
+      {/* Brand Statement Banner Section */}
       <TestimonialBanner />
 
       {/* Contact Form Section */}

@@ -141,8 +141,8 @@ export default function TestimonialBanner() {
         {/* Parallax Background Image */}
         <img
           ref={bgRef}
-          src="/banner_truck.png"
-          alt="Heavy machinery banner background"
+          src="/brand/products/hdg-puddle-flange-batch.webp"
+          alt="Batch of hot dip galvanized puddle flanges"
           className="absolute inset-0 w-full h-[130%] object-cover opacity-50"
         />
 
@@ -166,16 +166,16 @@ export default function TestimonialBanner() {
           <div className="max-w-[950px] space-y-6 sm:space-y-8">
             {/* Quote Text */}
             <p className="text-sm xs:text-base sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl font-bold text-white leading-relaxed sm:leading-snug tracking-tight">
-              &ldquo;We have not seen this kind of accuracy with computer-vision technology... this is a significant milestone in the race to modernize the yard.&rdquo;
+              &ldquo;Every product is manufactured with precision, thoroughly inspected, and designed to deliver long-lasting performance in challenging environments.&rdquo;
             </p>
 
-            {/* Author Attribution */}
+            {/* Attribution */}
             <div className="space-y-0.5 sm:space-y-1">
               <span className="block text-xs sm:text-sm font-bold text-white tracking-widest uppercase">
-                Karen Jones
+                Precise Lift &amp; Conveyors
               </span>
               <span className="block text-[10px] sm:text-xs font-semibold text-white/60 tracking-wider">
-                Ryder System, Inc.
+                Established 1999 · Greater Noida, India
               </span>
             </div>
           </div>

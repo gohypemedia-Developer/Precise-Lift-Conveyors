@@ -1,9 +1,53 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { BRAND } from "@/lib/brand";
+
+const navLinks = [
+  { label: "Home", href: "#" },
+  { label: "About", href: "#about" },
+  { label: "Products", href: "#products" },
+  { label: "Projects", href: "#projects" },
+  { label: "Clients", href: "#clients" },
+  { label: "FAQs", href: "#faq" },
+  { label: "Contact", href: "#contact" },
+];
+
+function FacebookIcon() {
+  return (
+    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+      <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+    </svg>
+  );
+}
+
+function InstagramIcon() {
+  return (
+    <svg className="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
+
+function YoutubeIcon() {
+  return (
+    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+    </svg>
+  );
+}
+
+const socialLinks = [
+  { label: "Facebook", href: BRAND.social.facebook, Icon: FacebookIcon },
+  { label: "Instagram", href: BRAND.social.instagram, Icon: InstagramIcon },
+  { label: "YouTube", href: BRAND.social.youtube, Icon: YoutubeIcon },
+];
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -35,102 +79,49 @@ export default function Navbar() {
     >
       <div className="w-full max-w-[1920px] mx-auto flex items-center justify-between">
         {/* Left: Brand Logo */}
-        <a href="#" className="flex items-center gap-1 group select-none">
-          <div className="leading-none tracking-tighter text-left">
-            <div
-              className={`text-lg md:text-xl font-black italic transition-colors duration-300 ${
-                isPastHero ? "text-[#1C1B1F]" : "text-white drop-shadow-md"
-              }`}
-            >
-              INDUSTRIAL
-            </div>
-            <div
-              className={`flex items-center gap-1 text-sm md:text-base font-black italic -mt-1 transition-colors duration-300 ${
-                isPastHero ? "text-[#1C1B1F]" : "text-white drop-shadow-md"
-              }`}
-            >
-              <span>EDGE</span>
-              <span className="w-2 h-1 bg-[#D9692A] rounded-full inline-block" />
-            </div>
-          </div>
+        <a href="#" className="flex items-center group select-none shrink-0">
+          <Image
+            src={BRAND.logo.src}
+            alt={BRAND.name}
+            width={BRAND.logo.width}
+            height={BRAND.logo.height}
+            loading="eager"
+            sizes="(min-width: 768px) 220px, 160px"
+            className="h-auto w-40 md:w-50 xl:w-55 transition-transform duration-300 group-hover:scale-[1.02]"
+          />
         </a>
 
         {/* Center: Floating Dark Nav Pill */}
-        <nav className="hidden lg:flex items-center bg-zinc-900/90 backdrop-blur-2xl border border-white/10 rounded-full px-6 xl:px-12 py-3.5 shadow-2xl text-xs font-bold text-zinc-300 gap-6 xl:gap-10">
-          <a href="#" className="text-white hover:text-[#D9692A] transition-colors">
-            Home
-          </a>
-          <a href="#about" className="hover:text-white transition-colors">
-            About
-          </a>
-          <a href="#services" className="hover:text-white transition-colors">
-            Services
-          </a>
-          <a href="#case-studies" className="hover:text-white transition-colors">
-            Case Studies
-          </a>
-          <a href="#blogs" className="hover:text-white transition-colors">
-            Blogs
-          </a>
-          <a href="#contact" className="hover:text-white transition-colors">
-            Contact
-          </a>
+        <nav className="hidden lg:flex items-center bg-zinc-900/90 backdrop-blur-2xl border border-white/10 rounded-full px-6 xl:px-12 py-3.5 shadow-2xl text-xs font-bold text-zinc-300 gap-5 xl:gap-9">
+          {navLinks.map((link, index) => (
+            <a
+              key={link.label}
+              href={link.href}
+              className={index === 0 ? "text-white hover:text-[#FFA41B] transition-colors" : "hover:text-white transition-colors"}
+            >
+              {link.label}
+            </a>
+          ))}
         </nav>
 
         {/* Right: Social Icons */}
         <div className="hidden md:flex items-center gap-3">
-          {/* LinkedIn Icon */}
-          <a
-            href="https://linkedin.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`w-10 h-10 rounded-full border backdrop-blur-md flex items-center justify-center transition-all duration-300 shadow-md ${
-              isPastHero
-                ? "bg-[#1C1B1F]/10 border-[#1C1B1F]/15 text-[#1C1B1F] hover:bg-[#1C1B1F]/20"
-                : "bg-white/10 border-white/15 text-zinc-200 hover:text-white hover:bg-white/20"
-            }`}
-            aria-label="LinkedIn"
-          >
-            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.25V10.9H6.46M7.86 6.7a1.63 1.63 0 1 0 0 3.26 1.63 1.63 0 0 0 0-3.26Z" />
-            </svg>
-          </a>
-
-          {/* Instagram Icon */}
-          <a
-            href="https://instagram.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`w-10 h-10 rounded-full border backdrop-blur-md flex items-center justify-center transition-all duration-300 shadow-md ${
-              isPastHero
-                ? "bg-[#1C1B1F]/10 border-[#1C1B1F]/15 text-[#1C1B1F] hover:bg-[#1C1B1F]/20"
-                : "bg-white/10 border-white/15 text-zinc-200 hover:text-white hover:bg-white/20"
-            }`}
-            aria-label="Instagram"
-          >
-            <svg className="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
-              <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-            </svg>
-          </a>
-
-          {/* YouTube Icon */}
-          <a
-            href="https://youtube.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`w-10 h-10 rounded-full border backdrop-blur-md flex items-center justify-center transition-all duration-300 shadow-md ${
-              isPastHero
-                ? "bg-[#1C1B1F]/10 border-[#1C1B1F]/15 text-[#1C1B1F] hover:bg-[#1C1B1F]/20"
-                : "bg-white/10 border-white/15 text-zinc-200 hover:text-white hover:bg-white/20"
-            }`}
-            aria-label="YouTube"
-          >
-            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-            </svg>
-          </a>
+          {socialLinks.map(({ label, href, Icon }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`w-10 h-10 rounded-full border backdrop-blur-md flex items-center justify-center transition-all duration-300 shadow-md ${
+                isPastHero
+                  ? "bg-[#1C1B1F]/10 border-[#1C1B1F]/15 text-[#1C1B1F] hover:bg-[#1C1B1F]/20"
+                  : "bg-white/10 border-white/15 text-zinc-200 hover:text-white hover:bg-white/20"
+              }`}
+              aria-label={label}
+            >
+              <Icon />
+            </a>
+          ))}
         </div>
 
         {/* Mobile menu toggle */}
@@ -148,58 +139,37 @@ export default function Navbar() {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden mt-3 bg-zinc-900/95 backdrop-blur-2xl border border-white/10 rounded-3xl p-6 space-y-4 text-white shadow-2xl">
-          <a href="#" className="block text-sm font-semibold hover:text-[#D9692A]">
-            Home
-          </a>
-          <a href="#about" className="block text-sm font-semibold hover:text-[#D9692A]">
-            About
-          </a>
-          <a href="#services" className="block text-sm font-semibold hover:text-[#D9692A]">
-            Services
-          </a>
-          <a href="#case-studies" className="block text-sm font-semibold hover:text-[#D9692A]">
-            Case Studies
-          </a>
-          <a href="#blogs" className="block text-sm font-semibold hover:text-[#D9692A]">
-            Blogs
-          </a>
-          <a href="#contact" className="block text-sm font-semibold hover:text-[#D9692A]">
-            Contact
+          {navLinks.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className="block text-sm font-semibold hover:text-[#FFA41B]"
+            >
+              {link.label}
+            </a>
+          ))}
+
+          <a
+            href={BRAND.phoneHref}
+            className="block text-sm font-bold text-[#FFA41B]"
+          >
+            Call / WhatsApp {BRAND.phoneDisplay}
           </a>
 
           <div className="pt-3 border-t border-white/10 flex items-center justify-center gap-3">
-            <a
-              href="https://linkedin.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white"
-            >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.25V10.9H6.46M7.86 6.7a1.63 1.63 0 1 0 0 3.26 1.63 1.63 0 0 0 0-3.26Z" />
-              </svg>
-            </a>
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white"
-            >
-              <svg className="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
-                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-              </svg>
-            </a>
-            <a
-              href="https://youtube.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white"
-            >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-              </svg>
-            </a>
+            {socialLinks.map(({ label, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white"
+              >
+                <Icon />
+              </a>
+            ))}
           </div>
         </div>
       )}

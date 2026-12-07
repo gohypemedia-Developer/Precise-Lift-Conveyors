@@ -29,12 +29,12 @@ export default function RibbonSection() {
         >
           <InfiniteRibbon
             autoPlay={false}
-            className="bg-[#D9692A] text-zinc-950 py-2.5 sm:py-3 font-black tracking-widest text-xs sm:text-sm md:text-base lg:text-lg uppercase border-y border-black/10 shadow-2xl"
+            className="bg-[#FFA41B] text-zinc-950 py-2.5 sm:py-3 font-black tracking-widest text-xs sm:text-sm md:text-base lg:text-lg uppercase border-y border-black/10 shadow-2xl"
             rotation={0}
             repeat={16}
             separator="✦"
           >
-            PRECISION ENGINEERING ✦ INDUSTRIAL AUTOMATION ✦ ZERO DOWNTIME GUARANTEE ✦ HEAVY MANUFACTURING ✦ SMART FACTORY INTEGRATION
+            HOT DIP GALVANIZED PUDDLE FLANGES ✦ SS 304 &amp; SS 316 PUDDLE FLANGES ✦ PUDDLE VENT PIPES ✦ PVC RUNG LADDER SYSTEMS ✦ CUSTOM SIZES &amp; DRAWINGS
           </InfiniteRibbon>
         </motion.div>
 
@@ -45,12 +45,12 @@ export default function RibbonSection() {
         >
           <InfiniteRibbon
             autoPlay={false}
-            className="bg-[#D9692A] text-zinc-950 py-2.5 sm:py-3 font-black tracking-widest text-xs sm:text-sm md:text-base lg:text-lg uppercase border-y border-black/10 shadow-2xl"
+            className="bg-[#FFA41B] text-zinc-950 py-2.5 sm:py-3 font-black tracking-widest text-xs sm:text-sm md:text-base lg:text-lg uppercase border-y border-black/10 shadow-2xl"
             rotation={0}
             repeat={16}
             separator="✦"
           >
-            HIGH-TORQUE PNEUMATIC SYSTEMS ✦ ISO-CERTIFIED QUALITY ✦ AUTONOMOUS ROBOTICS ✦ CUSTOM OEM MACHINING
+            ALL INDIA SHIPPING ✦ URGENT DELIVERY IN 5 DAYS ✦ QUOTE IN 30 MINUTES ✦ 25+ YEARS OF EXPERIENCE ✦ FACTORY DIRECT PRICING
           </InfiniteRibbon>
         </motion.div>
       </div>

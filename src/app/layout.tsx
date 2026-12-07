@@ -10,9 +10,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Industrial 3D Motion | Scroll Parallax Boilerplate",
+  title: "Precise Lift & Conveyors | Puddle Flange Manufacturer & Exporter India",
   description:
-    "Next.js 16 boilerplate styled with #FAF6F0 warm cream background and #D9692A orange theme tokens.",
+    "Manufacturer of Hot Dip Galvanized, SS 304 and SS 316 puddle flanges and vent pipes for water tanks, STPs, WTPs, fire tanks and infrastructure projects. All-India shipping, quote in 30 minutes.",
 };
 
 export default function RootLayout({

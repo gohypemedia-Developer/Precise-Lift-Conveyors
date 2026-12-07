@@ -4,7 +4,7 @@
   :root {
     --background: #FAF6F0;
     --foreground: #1C1B1F;
-    --primary: #D9692A;
+    --primary: #FFA41B;
     --card: #FFFFFF;
     --border: #E5E1D3;
   }
@@ -57,18 +57,18 @@ html.lenis body {
 }
 
 .glass-card:hover {
-  box-shadow: 0 20px 40px -15px rgba(217, 105, 42, 0.12);
-  border-color: #D9692A;
+  box-shadow: 0 20px 40px -15px rgba(255, 164, 27, 0.12);
+  border-color: #FFA41B;
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #1C1B1F 0%, #D9692A 100%);
+  background: linear-gradient(135deg, #1C1B1F 0%, #FFA41B 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .text-gradient-orange {
-  background: linear-gradient(135deg, #D9692A 0%, #F97316 100%);
+  background: linear-gradient(135deg, #FFA41B 0%, #F97316 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -76,7 +76,7 @@ html.lenis body {
 /* Custom Scrollbar - Black background & Orange slider thumb */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #D9692A #1C1B1F;
+  scrollbar-color: #FFA41B #1C1B1F;
 }
 
 ::-webkit-scrollbar {
@@ -89,7 +89,7 @@ html.lenis body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D9692A;
+  background: #FFA41B;
   border-radius: 9999px;
   border: 2px solid #1C1B1F;
 }

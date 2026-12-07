@@ -9,21 +9,62 @@ import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-const TOTAL_CHOREOGRAPHY_FRAMES = 192;
+const TOTAL_CHOREOGRAPHY_FRAMES = 734;
+// Number of process steps in `content` below; each step owns an equal slice of the frames.
+const STEP_COUNT = 4;
+// 1280px copies of /scroll-frames/frames (≈3x smaller); the card never renders wider than ~900 CSS px.
 const CHOREOGRAPHY_FRAME_PATH = (index: number) =>
-  `/camera-choreography-frames-no-logo/frames/frame_${String(index).padStart(4, "0")}.webp`;
+  `/scroll-frames/frames-1280/frame_${String(index).padStart(4, "0")}.webp`;
 
-const loadedChoreographyImages: HTMLImageElement[] = [];
-let isPreloading = false;
+// Module-level frame cache so remounts (e.g. desktop <-> mobile layout) reuse loaded frames.
+const frameImages: (HTMLImageElement | undefined)[] = new Array(TOTAL_CHOREOGRAPHY_FRAMES);
+const frameReady: boolean[] = new Array(TOTAL_CHOREOGRAPHY_FRAMES).fill(false);
+let preloadStarted = false;
 
-function preloadChoreographyImages() {
-  if (isPreloading || loadedChoreographyImages.length > 0) return;
-  isPreloading = true;
-  for (let i = 1; i <= TOTAL_CHOREOGRAPHY_FRAMES; i++) {
-    const img = new Image();
-    img.src = CHOREOGRAPHY_FRAME_PATH(i);
-    loadedChoreographyImages.push(img);
+/**
+ * Loads frames coarse-to-fine (every 64th, then every 32nd, … then all) with limited
+ * concurrency, so any scroll position quickly has a nearby frame to show.
+ */
+function preloadChoreographyFrames() {
+  if (preloadStarted) return;
+  preloadStarted = true;
+
+  const order: number[] = [];
+  const queued = new Set<number>();
+  for (let stride = 64; stride >= 1; stride = Math.floor(stride / 2)) {
+    for (let i = 0; i < TOTAL_CHOREOGRAPHY_FRAMES; i += stride) {
+      if (!queued.has(i)) {
+        queued.add(i);
+        order.push(i);
+      }
+    }
   }
+
+  let cursor = 0;
+  const loadNext = () => {
+    if (cursor >= order.length) return;
+    const idx = order[cursor++];
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      frameReady[idx] = true;
+      loadNext();
+    };
+    img.onerror = () => loadNext();
+    img.src = CHOREOGRAPHY_FRAME_PATH(idx + 1);
+    frameImages[idx] = img;
+  };
+  for (let k = 0; k < 6; k++) loadNext();
+}
+
+/** Closest frame to `idx` that has finished loading, or -1 if none yet. */
+function nearestReadyFrame(idx: number) {
+  if (frameReady[idx]) return idx;
+  for (let d = 1; d < TOTAL_CHOREOGRAPHY_FRAMES; d++) {
+    if (idx - d >= 0 && frameReady[idx - d]) return idx - d;
+    if (idx + d < TOTAL_CHOREOGRAPHY_FRAMES && frameReady[idx + d]) return idx + d;
+  }
+  return -1;
 }
 
 const extractedPath = 'M -0.5,-0.5 L 1346.5,-0.5 L 1346.5,2244.5 L 768.11,2244.01 L 700.81,2244 L 229.71,2244 L 162.41,2244 L -0.5,2244.5 L 0,1252.77 A 37.64,37.64 0 0 1 3.26,1237.46 L 26.74,1184.78 A 37.6,37.6 0 0 0 30,1169.47 L 30,355.17 A 37.6,37.6 0 0 0 26.74,339.86 L 3.26,287.18 A 37.76,37.76 0 0 1 -0.01,271.87 L -0.5,-0.5';
@@ -140,160 +181,180 @@ function getBottomMaskPath(progress: number) {
   ].join(' ');
 }
 
-function SingleChoreographyCanvas({ progress, activeIndex }: { progress: number; activeIndex: number }) {
-  const imageRef = useRef<SVGImageElement>(null);
+function SingleChoreographyCanvas({ progress }: { progress: number }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isMobile, setIsMobile] = useState(false);
+  const isMobileRef = useRef(false);
+  const progressRef = useRef(progress);
 
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth < 1024);
+      const mobile = window.innerWidth < 1024;
+      isMobileRef.current = mobile;
+      setIsMobile(mobile);
     };
     handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const pathD = isMobile ? getBottomMaskPath(progress) : getMaskPath(progress);
-
-  // Define allocated frame range per heading step (192 frames divided into 4 sections)
-  const ranges = [
-    { start: 0, end: 47 },     // Heading 1: Precision Machining
-    { start: 48, end: 95 },    // Heading 2: Industrial Automation
-    { start: 96, end: 143 },   // Heading 3: Quality Compliance
-    { start: 144, end: 191 },  // Heading 4: Lifecycle Support
-  ];
-
-  const currentFrameRef = useRef(0);
-  const targetFrameRef = useRef(0);
-  const loopRef = useRef<number | null>(null);
-
-  const progressRef = useRef(progress);
-  const activeIndexRef = useRef(activeIndex);
-  const lastScrollTargetRef = useRef(0);
-  const playSpeedRef = useRef(0.5);
-
   useEffect(() => {
     progressRef.current = progress;
-    activeIndexRef.current = activeIndex;
-  }, [progress, activeIndex]);
+  }, [progress]);
 
-  const drawFrame = (frameIdx: number) => {
-    const imageEl = imageRef.current;
-    if (!imageEl) return;
+  const pathD = isMobile ? getBottomMaskPath(progress) : getMaskPath(progress);
 
-    const idx = Math.min(
-      TOTAL_CHOREOGRAPHY_FRAMES - 1,
-      Math.max(0, Math.floor(frameIdx))
-    );
-
-    const path = CHOREOGRAPHY_FRAME_PATH(idx + 1);
-    imageEl.setAttribute("href", path);
-    imageEl.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", path);
-  };
-
-  // Single permanent frame-loop running continuously at 60fps
+  // Frame loop: follows scroll while scrolling, gently auto-plays within the current step at rest.
   useEffect(() => {
-    preloadChoreographyImages();
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
 
-    const getFrameRange = (frame: number) => {
-      const idx = Math.min(3, Math.max(0, Math.floor(frame / 48)));
-      return {
-        start: idx * 48,
-        end: idx === 3 ? 191 : (idx + 1) * 48 - 1
-      };
+    const lastFrame = TOTAL_CHOREOGRAPHY_FRAMES - 1;
+    const segmentLength = TOTAL_CHOREOGRAPHY_FRAMES / STEP_COUNT;
+    const AUTO_SPEED = 0.35; // frames per animation tick while idle
+    const EDGE_EASE = 18; // frames over which auto-play slows before reversing
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let rafId: number | null = null;
+    let drawnFrame = -1;
+    let current = progressRef.current * lastFrame; // fractional frame on screen
+    let anchor = current; // frame we're easing towards
+    let lastScrollTarget = current;
+    let direction = 1;
+
+    const resizeCanvas = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        drawnFrame = -1; // resizing clears the canvas, force a redraw
+      }
+    };
+
+    const draw = (frame: number) => {
+      const idx = nearestReadyFrame(Math.round(frame));
+      if (idx === -1 || idx === drawnFrame) return; // nothing new to paint
+      const img = frameImages[idx]!;
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight); // object-cover
+      const dw = img.naturalWidth * scale;
+      const dh = img.naturalHeight * scale;
+      ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+      drawnFrame = idx;
     };
 
     const tick = () => {
-      const progressTarget = progressRef.current * (TOTAL_CHOREOGRAPHY_FRAMES - 1);
-      
-      // Calculate real-time scroll velocity (change per frame tick)
-      const scrollDelta = progressTarget - lastScrollTargetRef.current;
-      lastScrollTargetRef.current = progressTarget;
+      const scrollTarget = progressRef.current * lastFrame;
+      const scrollDelta = scrollTarget - lastScrollTarget;
+      lastScrollTarget = scrollTarget;
 
-      // Active scroll is defined by a significant movement velocity (delta > 0.08 frames)
-      const isScrollMoving = Math.abs(scrollDelta) > 0.08;
-
-      if (isScrollMoving) {
-        // User is actively scrolling: sync target directly to scroll position
-        targetFrameRef.current = progressTarget;
-        // Capture the scroll velocity (clamped between -2.5 and +2.5 to prevent motion blur)
-        playSpeedRef.current = Math.max(-2.5, Math.min(2.5, scrollDelta));
-      } else {
-        // Scroll is static/decelerating: smoothly ease play speed towards the default speed (+0.35)
-        playSpeedRef.current += (0.35 - playSpeedRef.current) * 0.05;
-        targetFrameRef.current += playSpeedRef.current;
-
-        // Find the range based on the frame where scrolling came to rest
-        const range = getFrameRange(targetFrameRef.current);
-        if (targetFrameRef.current >= range.end) {
-          targetFrameRef.current = range.start;
-          currentFrameRef.current = range.start; // snap immediately to prevent backward rewind lerp
+      if (Math.abs(scrollDelta) > 0.01) {
+        // Scrolling: follow the scroll position and remember its direction for auto-play.
+        anchor = scrollTarget;
+        direction = scrollDelta > 0 ? 1 : -1;
+      } else if (!reduceMotion && Math.abs(anchor - current) < 1) {
+        // At rest and caught up: drift through the current step, easing and reversing at its ends.
+        const step = Math.min(STEP_COUNT - 1, Math.floor(scrollTarget / segmentLength));
+        const start = step * segmentLength;
+        const end = Math.min(lastFrame, (step + 1) * segmentLength - 1);
+        const distToEdge = direction > 0 ? end - anchor : anchor - start;
+        const speed = AUTO_SPEED * Math.min(1, Math.max(0.15, distToEdge / EDGE_EASE));
+        anchor += direction * speed;
+        if (anchor >= end) {
+          anchor = end;
+          direction = -1;
+        } else if (anchor <= start) {
+          anchor = start;
+          direction = 1;
         }
       }
 
-      // Smoothly ease current frame towards the target using identical interpolation
-      const diff = targetFrameRef.current - currentFrameRef.current;
-      if (Math.abs(diff) < 0.01) {
-        currentFrameRef.current = targetFrameRef.current;
-      } else {
-        currentFrameRef.current += diff * (isMobile ? 0.08 : 0.15); // Lerp factor
-      }
+      const lerp = isMobileRef.current ? 0.08 : 0.15;
+      const diff = anchor - current;
+      current = Math.abs(diff) < 0.01 ? anchor : current + diff * lerp;
 
-      drawFrame(currentFrameRef.current);
-      loopRef.current = requestAnimationFrame(tick);
+      draw(current);
+      rafId = requestAnimationFrame(tick);
     };
 
-    loopRef.current = requestAnimationFrame(tick);
+    const start = () => {
+      if (rafId === null) rafId = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = null;
+    };
+
+    resizeCanvas();
+    const resizeObserver = new ResizeObserver(resizeCanvas);
+    resizeObserver.observe(canvas);
+
+    // Only download frames and run the loop while the section is near the viewport.
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          preloadChoreographyFrames();
+          start();
+        } else {
+          stop();
+        }
+      },
+      { rootMargin: "800px 0px" }
+    );
+    visibilityObserver.observe(canvas);
 
     return () => {
-      if (loopRef.current) cancelAnimationFrame(loopRef.current);
+      stop();
+      resizeObserver.disconnect();
+      visibilityObserver.disconnect();
     };
   }, []);
 
   return (
-    <div className="w-full h-full relative">
-      <svg className="w-full h-full block filter drop-shadow-2xl overflow-visible" viewBox="-0.5 -0.5 1347 2245" preserveAspectRatio="none">
+    <div className="w-full h-full relative filter drop-shadow-2xl">
+      <svg className="absolute w-0 h-0 pointer-events-none" aria-hidden="true">
         <defs>
-          <clipPath id="terminalMorphClip" clipPathUnits="userSpaceOnUse">
-            <path d={pathD} />
+          <clipPath id="terminalMorphClip" clipPathUnits="objectBoundingBox">
+            <path d={pathD} transform="scale(0.00074239, 0.00044543)" />
           </clipPath>
         </defs>
-
-        <image
-          ref={imageRef}
-          x="-0.5"
-          y="-0.5"
-          width="1347"
-          height="2245"
-          preserveAspectRatio="xMidYMid slice"
-          clipPath="url(#terminalMorphClip)"
-          href={CHOREOGRAPHY_FRAME_PATH(1)}
-        />
       </svg>
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label="Puddle flange manufacturing process"
+        className="w-full h-full block"
+        style={{ clipPath: "url(#terminalMorphClip)" }}
+      />
     </div>
   );
 }
 
 const content = [
   {
-    title: "Precision Machining",
+    title: "Raw Material & Laser Cutting",
     description:
-      "High-tolerance 5-axis CNC machining, heavy structural welding, and advanced metal alloy fabrication. Engineered for zero-defect production in mission-critical applications.",
+      "Premium MS and stainless steel plates and pipes are selected for every order, then laser cut to your pipe sizes and drawings for accurate dimensions and a perfect fit.",
   },
   {
-    title: "Industrial Automation",
+    title: "Fabrication & Precision Welding",
     description:
-      "Autonomous robotic assembly lines, high-torque pneumatic actuators, and automated material handling designed to maximize plant throughput and eliminate operational bottlenecks.",
+      "Advanced CNC and fabrication machinery with a skilled engineering team delivers high-grade thickness, precision welding, and a smooth, consistent finish.",
   },
   {
-    title: "Quality Compliance & Testing",
+    title: "Hot Dip Galvanizing & Inspection",
     description:
-      "ISO 9001:2015 certified quality management. Laser metrology, ultrasonic non-destructive testing, and stress diagnostics ensuring 100% compliance before shipment.",
+      "Premium hot dip galvanization for long-lasting corrosion protection, followed by strict quality inspection at every stage before any flange leaves the factory.",
   },
   {
-    title: "Lifecycle Support & Telemetry",
+    title: "Packaging & PAN India Delivery",
     description:
-      "24/7 predictive IoT machine health telemetry, rapid OEM spare parts deployment, and field engineering support guaranteeing continuous, uninterrupted uptime.",
+      "Securely packed and dispatched from Greater Noida across India — standard one-week delivery, urgent orders in 5 days.",
   },
 ];
 
@@ -307,7 +368,7 @@ export default function MasterBrand() {
   return (
     <section
       ref={sectionRef}
-      id="master-brand"
+      id="process"
       className="relative w-full bg-[#FAF6F0] text-[#1C1B1F] py-20 md:py-32 select-none border-t border-[#E5E1D3]"
     >
       <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 md:px-10 lg:px-14 xl:px-16 flex flex-col">
@@ -324,18 +385,18 @@ export default function MasterBrand() {
               variant="outline"
               className="w-fit h-auto mb-4 border-[#1C1B1F]/15 text-[#1C1B1F]/70 text-xs font-semibold tracking-widest uppercase px-4 py-1.5 rounded-full bg-transparent"
             >
-              The System
+              Our Manufacturing Process
             </Badge>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight max-w-[650px] text-[#1C1B1F] leading-tight">
-              The <UnderlineToBackground>Production</UnderlineToBackground> Engine
+            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight max-w-[750px] text-[#1C1B1F] leading-tight">
+              From Raw Material to <UnderlineToBackground>Reliable</UnderlineToBackground> Puddle Flange
             </h2>
             <p className="text-[#1C1B1F]/80 text-sm sm:text-base md:text-lg italic mt-3 max-w-[600px]">
-              Integrated end-to-end industrial manufacturing. Built for high-volume efficiency & absolute precision.
+              Raw material · Laser cutting · Fabrication · Welding · HDG · Inspection · Packaging · Delivery
             </p>
           </div>
 
           <p className="text-[#1C1B1F]/70 max-w-[500px] text-sm sm:text-base leading-relaxed text-left lg:text-left lg:pt-2 font-light">
-            Standard suppliers deliver isolated component parts. We build connected manufacturing ecosystems—combining custom engineering, high-torque robotics, rigorous testing, and continuous telemetry into one unified production machine.
+            We combine over 25 years of fabrication expertise with modern manufacturing processes. Every puddle flange is made from premium-grade material, carefully inspected, and delivered on time — whether you need standard sizes or custom-engineered solutions.
           </p>
         </motion.div>
 
@@ -343,9 +404,7 @@ export default function MasterBrand() {
         <div className="w-full">
           <StickyScroll
             content={content}
-            renderCard={(scrollProgress, activeIndex) => (
-              <SingleChoreographyCanvas progress={scrollProgress} activeIndex={activeIndex} />
-            )}
+            renderCard={(scrollProgress) => <SingleChoreographyCanvas progress={scrollProgress} />}
           />
         </div>
 
@@ -359,10 +418,10 @@ export default function MasterBrand() {
         >
           <IconicButton
             href="#contact"
-            className="w-fit sm:w-auto bg-[#D9692A] text-white hover:bg-[#c2581f]"
-            iconWrapperClassName="bg-white text-[#D9692A] group-hover:bg-white"
+            className="w-fit sm:w-auto bg-[#FFA41B] text-[#1C1B1F] hover:bg-[#F08C00]"
+            iconWrapperClassName="bg-[#1C1B1F] text-[#FFA41B] group-hover:bg-[#1C1B1F]"
           >
-            BOOK A CALL WITH US
+            GET A QUOTE IN 30 MINUTES
           </IconicButton>
         </motion.div>
       </div>
