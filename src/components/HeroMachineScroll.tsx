@@ -4,31 +4,9 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-const TOTAL_FRAMES = 734;
+const TOTAL_FRAMES = 192;
 const FRAME_PATH = (index: number) =>
-  `/scroll-frames/frames/frame_${String(index).padStart(4, "0")}.webp`;
-
-// Total pinned scroll distance for the whole sequence (350vh)
-const SCROLL_DISTANCE = "+=350%";
-
-// Max parallel image requests while preloading
-const LOAD_CONCURRENCY = 8;
-
-// Coarse-to-fine load order: every 32nd frame first, then 16th, 8th ... 1st.
-// The whole sequence becomes scrubbable quickly, then fills in detail.
-const buildLoadOrder = (total: number) => {
-  const order: number[] = [];
-  const seen = new Uint8Array(total);
-  for (let stride = 32; stride >= 1; stride = stride / 2) {
-    for (let i = 0; i < total; i += stride) {
-      if (!seen[i]) {
-        seen[i] = 1;
-        order.push(i);
-      }
-    }
-  }
-  return order;
-};
+  `/industrial-machine-scroll-frames-clean/frames/frame_${String(index).padStart(4, "0")}.webp`;
 
 const PHRASES = [
   {
@@ -61,33 +39,17 @@ export default function HeroMachineScroll() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
 
-    const loadedImages: HTMLImageElement[] = new Array(TOTAL_FRAMES);
-    const loaded = new Uint8Array(TOTAL_FRAMES);
-    let drawnIndex = -1;
-    let cancelled = false;
-
-    // Closest frame to `index` that has finished loading
-    const nearestLoaded = (index: number) => {
-      if (loaded[index]) return index;
-      for (let d = 1; d < TOTAL_FRAMES; d++) {
-        if (index - d >= 0 && loaded[index - d]) return index - d;
-        if (index + d < TOTAL_FRAMES && loaded[index + d]) return index + d;
-      }
-      return -1;
-    };
+    const loadedImages: HTMLImageElement[] = [];
 
     // Full screen object-cover Canvas drawing function
-    const drawFrame = (target: number) => {
+    const drawFrame = (index: number) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
-      const index = nearestLoaded(target);
-      if (index < 0) return;
       const img = imagesRef.current[index];
-      if (!img) return;
-      drawnIndex = index;
+      if (!img || !img.complete) return;
 
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
@@ -124,38 +86,16 @@ export default function HeroMachineScroll() {
       ctx.restore();
     };
 
-    // Preload frames coarse-to-fine with a small concurrency pool
-    imagesRef.current = loadedImages;
-    const loadOrder = buildLoadOrder(TOTAL_FRAMES);
-    let cursor = 0;
-
-    const loadNext = () => {
-      if (cancelled || cursor >= loadOrder.length) return;
-      const index = loadOrder[cursor++];
+    // Preload all 192 frames silently in the background
+    for (let i = 1; i <= TOTAL_FRAMES; i++) {
       const img = new Image();
-      img.decoding = "async";
-      const done = (ok: boolean) => {
-        if (cancelled) return;
-        if (ok) {
-          loaded[index] = 1;
-          // Redraw if this frame is a better match for the current scroll position
-          const target = currentFrameObj.current.frame;
-          if (
-            drawnIndex < 0 ||
-            Math.abs(index - target) < Math.abs(drawnIndex - target)
-          ) {
-            drawFrame(target);
-          }
-        }
-        loadNext();
-      };
-      img.onload = () => done(true);
-      img.onerror = () => done(false);
-      img.src = FRAME_PATH(index + 1);
-      loadedImages[index] = img;
-    };
-
-    for (let i = 0; i < LOAD_CONCURRENCY; i++) loadNext();
+      img.src = FRAME_PATH(i);
+      if (i === 1) {
+        img.onload = () => drawFrame(0);
+      }
+      loadedImages.push(img);
+    }
+    imagesRef.current = loadedImages;
 
     const section = sectionRef.current;
     if (!section) return;
@@ -166,7 +106,7 @@ export default function HeroMachineScroll() {
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          end: SCROLL_DISTANCE,
+          end: "+=500%",
           pin: true,
           scrub: 0.5,
           onUpdate: (self) => {
@@ -284,7 +224,6 @@ export default function HeroMachineScroll() {
     window.addEventListener("resize", handleResize);
 
     return () => {
-      cancelled = true;
       ctx.revert();
       window.removeEventListener("resize", handleResize);
     };

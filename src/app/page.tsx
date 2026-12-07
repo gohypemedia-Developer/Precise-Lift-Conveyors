@@ -12,7 +12,7 @@ import Footer from "@/components/Footer";
 export default function Home() {
   return (
     <div className="relative bg-[#FAF6F0] text-[#1C1B1F] min-h-screen overflow-x-clip">
-      {/* Hero 734-Frame Pinned Scroll Sequence (finishes within 350vh) */}
+      {/* Hero 192-Frame Pinned Machine Scroll Sequence */}
       {/* @ts-ignore */}
       <HeroMachineScroll />
 
